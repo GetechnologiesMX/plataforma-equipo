@@ -392,6 +392,24 @@ El CMS habla con Open edX con una cuenta de servicio (`campus_cms_worker`) que c
 
 Los videos subidos solo se ven mientras `make front` está corriendo (los sirve Campus) y entran en `make backup`.
 
+### Certificados de un curso
+
+La plataforma ya viene lista (plugin `openedx-campus-certificates`: plantilla con la marca de Campus, configuración general y emisión automática, todo lo aplica `make update` con el `do init`). Cada curso se configura **a mano en Studio**; el alumno recibe su certificado solo cuando aprueba. Lo reciben quienes pagaron (modo `verified`; el CMS ya lo crea al poner el curso a la venta).
+
+1. **Calificación** (Studio → Configuración → Calificación): define los tipos de evaluación, sus pesos y la **calificación mínima para aprobar**. Sin umbral nadie "aprueba".
+2. **Certificado web activo** (Studio → Configuración → Configuración avanzada → *Mostrar configuración obsoleta*): *Certificate Web/HTML View Enabled* en `true`. Viene activo en cursos nuevos; revísalo en cursos viejos.
+3. **Crear el certificado** (Studio → Configuración → Certificados → *Agregar tu primer certificado*): nombre de la institución, título del curso (opcional) y **al menos un firmante** con nombre y cargo (firma opcional: PNG transparente de 450×150 px). Pulsa *Crear*.
+4. **Vista previa:** en la misma página elige el modo `verified` y pulsa *Vista previa del certificado*. Debe verse con el logo y los colores de Campus.
+5. **Activar:** solo un usuario con rol Administrador o Staff del curso ve el botón *Activar*. Hasta activarlo no se emite nada.
+6. **Fechas:** en cursos de autoestudio no pongas fecha de disponibilidad del certificado para que se emita al aprobar. En cursos con fechas, usa *Configurar disponibilidad y tiempos* (Studio → Configuración → Programación y detalles).
+
+Después de activarlo:
+
+- No edites ni desactives el certificado de un curso que ya emitió certificados: los alumnos que ya lo tienen verían cambios.
+- El alumno ve su certificado en el MFE de aprendizaje (*Progreso*) y en su panel; la liga pública es `/certificates/<uuid>` del LMS y se imprime a PDF desde el navegador.
+- Soporte: panel de instructor → *Certificados* (regenerar o dar excepciones), o por línea de comandos `make tutor ARGS="dev exec lms ./manage.py lms cert_generation -u <id_usuario> -c <course-key>"`.
+- Tras cambiar la plantilla o la configuración general (en `src/openedx-campus-certificates`): `make update` en dev; en qa/prod, etiqueta nueva de `OPENEDX_IMAGE_TAG`, `make build` y `make deploy`. Los flags se aplican con `make config`.
+
 ---
 
 ## 8. Todos los comandos
@@ -459,6 +477,8 @@ Para ver los logs del CMS: `make tutor ARGS="dev logs -f --tail=100 campus-cms"`
 | *Contenido* dice "Tu usuario no puede editar este curso en Open edX" | No eres autor del curso. Agrégate en Studio → Configuración → Equipo del curso (lo hace alguien del equipo o un staff) |
 | Al crear el curso dice "Open edX no creó el curso" | Studio tardó o falló. En la página del curso, pestaña *Precio y venta*, pulsa *Reintentar creación*: no se duplica |
 | Un video subido no se reproduce | Los sirve Campus: revisa que `make front` esté corriendo |
+| El alumno aprobó y no tiene certificado | Revisa en Studio que el certificado esté **Activado**, que *Certificate Web/HTML View Enabled* esté en `true`, que el alumno tenga modo `verified` y que el `lms-worker` esté arriba (`make tutor ARGS="dev logs lms-worker"`). Para forzarlo: panel de instructor → *Certificados* |
+| `/certificates/<uuid>` da error o sale sin la marca de Campus | Faltó sembrar: `make tutor ARGS="dev exec lms ./manage.py lms campus_certificates"` y revisa `/admin` → Certificates (configuración HTML y plantilla) |
 | El menú de Open edX no cambia | Falta reconstruir la imagen de los MFE: `make tutor ARGS="images build mfe"` y `make tutor ARGS="dev start -d mfe"` |
 
 ---
