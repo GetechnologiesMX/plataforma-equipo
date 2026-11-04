@@ -3,3 +3,4 @@
 # src/plugin-stripe
 # src/frontend-app-learning
 src/openedx-course-payments
+src/openedx-campus-certificates
