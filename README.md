@@ -46,6 +46,7 @@ En `dev`, este repo apunta al `dev` de cada submódulo, y `.gitmodules` les pone
 - **El CMS (`campus-cms`) es la fuente de verdad de lo comercial:** qué cursos se venden, precios, imágenes, descripciones, órdenes y pagos. **Open edX** lo es del contenido, los usuarios, las inscripciones y el progreso. Se enlazan por la clave del curso (`course-v1:Campus+CODIGO+PERIODO`).
 - **Un curso creado directo en Studio no aparece en Campus ni se puede vender** hasta que lo tomas en `/admin/cursos/nuevo` → *Tomar un curso de Open edX* (debe ser de la organización del CMS, `Campus`).
 - **El contenido vive en Open edX** aunque se edite desde Campus: la pestaña *Contenido* llama a Studio con tu usuario, así que solo puedes editar los cursos donde eres autor (o si eres staff). Los videos que subes se guardan en el disco de Campus (`src/front-campus/.data/videos`).
+- **Certificados:** Open edX los emite al aprobar (plugin `openedx-campus-certificates`, se configuran por curso en Studio, ver *Certificados de un curso*). Campus los lista en `/certificados` ("Mis certificados" en el menú del usuario) con la API `/api/v1/me/certificates/` del CMS; el certificado en sí lo muestra el LMS.
 - **El plugin del LMS (`openedx-course-payments`)** solo deja entrar a quien pagó (o al equipo del curso) y manda las páginas "About" del LMS a Campus.
 - **Quién es contador** lo decide el CMS, no Open edX. Ser staff de Open edX no da acceso a `/admin`; el rol se da con `make tutor ARGS="dev exec campus-cms python manage.py contador <usuario>"`.
 
