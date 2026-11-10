@@ -8,15 +8,21 @@ Tutor plugin: web certificates (HTML view) in the LMS and Studio.
 - On every `do init`, seeds the HTML view configuration, the template and the waffle switch
   `certificates.auto_certificate_generation` (certificates are issued when a learner passes).
 
+CAMPUS_CERTIFICATES_ENABLED (default true) is the on/off switch for the whole feature. Do not
+edit it by hand: use `make certificados-on` / `make certificados-off` (`make certificados` shows
+the state). Off removes both flags and turns automatic issuing off; issued certificates stay.
+
 The code lives in src/openedx-campus-certificates (an `openedx-*` directory, so Tutor installs
 it in the image by itself, like openedx-course-payments). The flags only need `make config`;
 changes to the plugin's code need a new openedx image.
 """
 from tutor import hooks
 
+hooks.Filters.CONFIG_DEFAULTS.add_item(("CAMPUS_CERTIFICATES_ENABLED", True))
+
 _FEATURES = """
-FEATURES["CERTIFICATES_HTML_VIEW"] = True
-FEATURES["CUSTOM_CERTIFICATE_TEMPLATES_ENABLED"] = True
+FEATURES["CERTIFICATES_HTML_VIEW"] = {{ "True" if CAMPUS_CERTIFICATES_ENABLED else "False" }}
+FEATURES["CUSTOM_CERTIFICATE_TEMPLATES_ENABLED"] = {{ "True" if CAMPUS_CERTIFICATES_ENABLED else "False" }}
 """
 
 hooks.Filters.ENV_PATCHES.add_items(
@@ -26,7 +32,11 @@ hooks.Filters.ENV_PATCHES.add_items(
     ]
 )
 
-# Idempotent, so it is safe on every init.
+# Idempotent, so it is safe on every init. With the feature off it only turns automatic issuing off.
 hooks.Filters.CLI_DO_INIT_TASKS.add_item(
-    ("lms", "./manage.py lms campus_certificates --accent-color '{{ INDIGO_PRIMARY_COLOR }}'")
+    (
+        "lms",
+        "./manage.py lms campus_certificates --accent-color '{{ INDIGO_PRIMARY_COLOR }}'"
+        "{% if not CAMPUS_CERTIFICATES_ENABLED %} --disable{% endif %}",
+    )
 )

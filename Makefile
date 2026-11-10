@@ -4,7 +4,7 @@
 SHELL := /bin/bash
 # Ningún target crea un archivo: sin esto, `make config` no corre porque existe la carpeta config/.
 .PHONY: help setup update start stop restart logs cms-logs web-logs contador reconcile shell admin \
-	tutor backup restore doctor config front stripe build deploy
+	tutor backup restore doctor config front stripe build deploy certificados certificados-on certificados-off
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
@@ -38,6 +38,15 @@ contador: ## Da el rol Contador (acceso a /admin): make contador USER_NAME=usuar
 
 reconcile: ## Reintenta accesos fallidos y cierra pagos sin webhook (en el servidor, una vez al día con cron)
 	@source scripts/common.sh && "$$TUTOR" $$MODE exec -T campus-cms python manage.py reconcile_orders
+
+certificados: ## Muestra si los certificados están encendidos (ajustes, plantilla e interruptor)
+	@scripts/certificates.sh status
+
+certificados-on: ## Enciende los certificados: ajustes, siembra y reinicio
+	@scripts/certificates.sh on
+
+certificados-off: ## Apaga los certificados y la emisión automática (los ya emitidos se conservan)
+	@scripts/certificates.sh off
 
 shell: ## Abre una consola de Django en el LMS
 	@source scripts/common.sh && "$$TUTOR" $$MODE run lms ./manage.py lms shell
