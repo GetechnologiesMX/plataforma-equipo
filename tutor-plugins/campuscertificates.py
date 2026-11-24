@@ -32,11 +32,18 @@ hooks.Filters.ENV_PATCHES.add_items(
     ]
 )
 
+# The designs use the platform's brand color unless the course author picks another one.
+hooks.Filters.ENV_PATCHES.add_item(
+    (
+        "openedx-lms-common-settings",
+        'CAMPUS_CERTIFICATES_PRIMARY_COLOR = "{{ INDIGO_PRIMARY_COLOR }}"',
+    )
+)
+
 # Idempotent, so it is safe on every init. With the feature off it only turns automatic issuing off.
 hooks.Filters.CLI_DO_INIT_TASKS.add_item(
     (
         "lms",
-        "./manage.py lms campus_certificates --accent-color '{{ INDIGO_PRIMARY_COLOR }}'"
-        "{% if not CAMPUS_CERTIFICATES_ENABLED %} --disable{% endif %}",
+        "./manage.py lms campus_certificates{% if not CAMPUS_CERTIFICATES_ENABLED %} --disable{% endif %}",
     )
 )

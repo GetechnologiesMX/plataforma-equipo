@@ -17,12 +17,11 @@ show_status() {
 }
 
 set_enabled() {
-  local enabled="$1" accent_color
+  local enabled="$1"
   "$TUTOR" config save --set "CAMPUS_CERTIFICATES_ENABLED=$enabled"
   "$TUTOR" "$MODE" restart "${services[@]}"
-  accent_color="$("$TUTOR" config printvalue INDIGO_PRIMARY_COLOR)"
   if [ "$enabled" = true ]; then
-    "$TUTOR" "$MODE" exec -T lms ./manage.py lms campus_certificates --accent-color "$accent_color" 2>/dev/null
+    "$TUTOR" "$MODE" exec -T lms ./manage.py lms campus_certificates 2>/dev/null
   else
     "$TUTOR" "$MODE" exec -T lms ./manage.py lms campus_certificates --disable 2>/dev/null
   fi
