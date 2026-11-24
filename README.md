@@ -405,21 +405,25 @@ Los videos subidos solo se ven mientras `make front` está corriendo (los sirve 
 
 Vienen **encendidos** por omisión, así que `make setup`, `make update` y `make deploy` ya los dejan listos. El valor (`CAMPUS_CERTIFICATES_ENABLED`) lo guarda Tutor y sobrevive a los updates: no lo edites a mano. En qa y prod corre el comando en el servidor.
 
-La plataforma ya viene lista (plugin `openedx-campus-certificates`: plantilla con la marca de Campus, configuración general y emisión automática, todo lo aplica `make update` con el `do init`). Cada curso se configura **a mano en Studio**; el alumno recibe su certificado solo cuando aprueba. Lo reciben quienes pagaron (modo `verified`; el CMS ya lo crea al poner el curso a la venta).
+La plataforma ya viene lista (plugin `openedx-campus-certificates`: diseños con la marca de Campus, configuración general y emisión automática, todo lo aplica `make update` con el `do init`). Cada curso se configura **desde Campus, en la pestaña *Certificado*** del curso (`/admin/cursos/<id>`); el alumno recibe su certificado solo cuando aprueba. Lo reciben quienes pagaron (modo `verified`; el CMS ya lo crea al poner el curso a la venta). Hace falta ser contador y además autor (o staff) del curso: Open edX lo exige en cada guardado.
 
-1. **Calificación** (Studio → Configuración → Calificación): define los tipos de evaluación, sus pesos y la **calificación mínima para aprobar**. Sin umbral nadie "aprueba".
-2. **Certificado web activo** (Studio → Configuración → Configuración avanzada → *Mostrar configuración obsoleta*): *Certificate Web/HTML View Enabled* en `true`. Viene activo en cursos nuevos; revísalo en cursos viejos.
-3. **Crear el certificado** (Studio → Configuración → Certificados → *Agregar tu primer certificado*): nombre de la institución, título del curso (opcional) y **al menos un firmante** con nombre y cargo (firma opcional: PNG transparente de 450×150 px). Pulsa *Crear*.
-4. **Vista previa:** en la misma página elige el modo `verified` y pulsa *Vista previa del certificado*. Debe verse con el logo y los colores de Campus.
-5. **Activar:** solo un usuario con rol Administrador o Staff del curso ve el botón *Activar*. Hasta activarlo no se emite nada.
+1. **Calificación** (Studio → Configuración → Calificación): define los tipos de evaluación, sus pesos y la **calificación mínima para aprobar**. Sin umbral nadie "aprueba". Es lo único que sigue en Studio.
+2. **Diseño** (Campus → curso → *Certificado* → *Diseño*): elige uno de los diseños, y cambia color principal, color del texto, fuente, logo, título, frase de introducción e institución. No se copia HTML: el curso solo guarda esos valores, y cualquier diseño nuevo de Campus los usa. Pulsa *Guardar diseño*.
+3. **Firmantes** (*Firmantes*): de 1 a 4, con nombre y cargo (firma opcional: PNG transparente de 450×150 px). Pulsa *Guardar firmantes*.
+4. **Vista previa:** el botón *Vista previa* abre el certificado de muestra del LMS en el modo `verified`. Debe verse con el diseño y los valores que guardaste.
+5. **Activar:** el botón *Activar certificado* de la pestaña *Estado*. Hasta activarlo no se emite nada.
 6. **Fechas:** en cursos de autoestudio no pongas fecha de disponibilidad del certificado para que se emita al aprobar. En cursos con fechas, usa *Configurar disponibilidad y tiempos* (Studio → Configuración → Programación y detalles).
+
+**Cómo funciona por dentro:** la pestaña guarda el diseño en la configuración avanzada del curso (`cert_html_view_overrides`, clave `campus`) y los firmantes y la activación en el certificado de Studio, siempre con el usuario que inició sesión. Un filtro del plugin (`ApplyCampusDesign`) elige el HTML del diseño al mostrar el certificado, y la plantilla valida todos los valores antes de usarlos. Las plantillas `Campus (verified)`, `Campus (honor)` y `Campus (professional)` del admin del LMS son solo el respaldo: no las edites, `make update` las sobrescribe. Una plantilla propia para un curso, organización o modo (admin del LMS → *Certificate templates*, con otro nombre) gana al diseño de Campus.
+
+**Agregar un diseño nuevo** (en `src/openedx-campus-certificates`): copia `campus_certificates/templates/designs/clasico.html` con otro nombre, cámbiale el HTML y el CSS sin quitar las líneas de `resolve` ni los `| h` de los textos, y agrégalo a `DESIGNS` en `campus_certificates/designs.py`. Aparece en la pestaña sin tocar Campus. Una fuente nueva va en `FONTS` del mismo archivo.
 
 Después de activarlo:
 
 - No edites ni desactives el certificado de un curso que ya emitió certificados: los alumnos que ya lo tienen verían cambios.
 - El alumno ve su certificado en el MFE de aprendizaje (*Progreso*) y en su panel; la liga pública es `/certificates/<uuid>` del LMS y se imprime a PDF desde el navegador.
 - Soporte: panel de instructor → *Certificados* (regenerar o dar excepciones), o por línea de comandos `make tutor ARGS="dev exec lms ./manage.py lms cert_generation -u <id_usuario> -c <course-key>"`.
-- Tras cambiar la plantilla o la configuración general (en `src/openedx-campus-certificates`): `make update` en dev; en qa/prod, etiqueta nueva de `OPENEDX_IMAGE_TAG`, `make build` y `make deploy`. Los flags se aplican con `make config`.
+- Tras cambiar un diseño o la configuración general (en `src/openedx-campus-certificates`): `make update` en dev; en qa/prod, etiqueta nueva de `OPENEDX_IMAGE_TAG` y de `CAMPUS_WEB_IMAGE_TAG` si cambió Campus, `make build` y `make deploy`. Los flags se aplican con `make config`.
 
 ---
 
