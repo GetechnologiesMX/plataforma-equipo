@@ -405,6 +405,8 @@ Los videos subidos solo se ven mientras `make front` está corriendo (los sirve 
 
 Vienen **encendidos** por omisión, así que `make setup`, `make update` y `make deploy` ya los dejan listos. El valor (`CAMPUS_CERTIFICATES_ENABLED`) lo guarda Tutor y sobrevive a los updates: no lo edites a mano. En qa y prod corre el comando en el servidor.
 
+Los diseños subidos desde Campus solo pueden enlazar a este LMS, al sitio público, a `#anclas` y a `mailto:`, y no pueden redirigir. Para permitir otro sitio (por ejemplo `verifica.midominio.com`): `make tutor ARGS="config save --set CAMPUS_CERTIFICATES_LINK_HOSTS='[\"verifica.midominio.com\"]'"` y `make config`.
+
 La plataforma ya viene lista (plugin `openedx-campus-certificates`: diseños con la marca de Campus, configuración general y emisión automática, todo lo aplica `make update` con el `do init`). Cada curso se configura **desde Campus, en la pestaña *Certificado*** del curso (`/admin/cursos/<id>`); el alumno recibe su certificado solo cuando aprueba. Lo reciben quienes pagaron (modo `verified`; el CMS ya lo crea al poner el curso a la venta). Hace falta ser contador y además autor (o staff) del curso: Open edX lo exige en cada guardado.
 
 1. **Calificación** (Studio → Configuración → Calificación): define los tipos de evaluación, sus pesos y la **calificación mínima para aprobar**. Sin umbral nadie "aprueba". Es lo único que sigue en Studio.

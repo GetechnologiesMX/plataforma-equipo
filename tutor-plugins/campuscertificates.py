@@ -18,7 +18,13 @@ changes to the plugin's code need a new openedx image.
 """
 from tutor import hooks
 
-hooks.Filters.CONFIG_DEFAULTS.add_item(("CAMPUS_CERTIFICATES_ENABLED", True))
+hooks.Filters.CONFIG_DEFAULTS.add_items(
+    [
+        ("CAMPUS_CERTIFICATES_ENABLED", True),
+        # Sites, besides the LMS and the public site, that an uploaded design may link to.
+        ("CAMPUS_CERTIFICATES_LINK_HOSTS", []),
+    ]
+)
 
 _FEATURES = """
 FEATURES["CERTIFICATES_HTML_VIEW"] = {{ "True" if CAMPUS_CERTIFICATES_ENABLED else "False" }}
@@ -36,7 +42,8 @@ hooks.Filters.ENV_PATCHES.add_items(
 hooks.Filters.ENV_PATCHES.add_item(
     (
         "openedx-lms-common-settings",
-        'CAMPUS_CERTIFICATES_PRIMARY_COLOR = "{{ INDIGO_PRIMARY_COLOR }}"',
+        'CAMPUS_CERTIFICATES_PRIMARY_COLOR = "{{ INDIGO_PRIMARY_COLOR }}"\n'
+        "CAMPUS_CERTIFICATES_LINK_HOSTS = {{ CAMPUS_CERTIFICATES_LINK_HOSTS }}",
     )
 )
 
