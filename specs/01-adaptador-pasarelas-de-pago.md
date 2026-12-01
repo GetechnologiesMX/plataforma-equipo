@@ -1,6 +1,6 @@
 # SPEC 01 — Adaptador de pasarelas de pago en el CMS
 
-> **Estado:** Aprobada
+> **Estado:** Implementada
 > **Depende de:** —
 > **Fecha:** 2026-12-01
 > **Objetivo:** Sacar todo el código de Stripe de la lógica de órdenes del CMS a un adaptador detrás de una interfaz común, y dejar el modelo de datos listo para más de una pasarela, sin cambiar el comportamiento actual.
