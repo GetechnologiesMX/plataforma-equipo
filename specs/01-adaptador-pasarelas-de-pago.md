@@ -159,20 +159,20 @@ Todo ocurre en `src/campus-cms`, salvo el paso 3 (también `src/front-campus`) y
 
 ## Criterios de aceptación
 
-- [ ] `make tutor ARGS="dev exec campus-cms python manage.py test"` pasa completo, con las pruebas existentes de `sales` y `agreements` incluidas.
-- [ ] `grep -rn "import stripe" sales/ --include=*.py` (en `src/campus-cms`) solo encuentra `sales/gateways/stripe.py` y sus pruebas.
-- [ ] `sales/services.py`, `sales/views.py` y `reconcile_orders.py` no contienen la palabra `stripe` en código (ignorando comentarios y docstrings).
-- [ ] `test_gateway_contract.py` cubre checkout, pago, fallo, reembolso total y pago duplicado con `FakeGateway`, sin parchear el módulo `stripe`.
-- [ ] Tras `python manage.py migrate`, toda orden que tenía `origin="stripe"` tiene `origin="purchase"` y `gateway="stripe"`, y conserva sus ids de checkout y pago.
-- [ ] Tras la migración, todo `PaymentEvent` tiene `gateway="stripe"` y `external_id` igual a su antiguo `stripe_event_id`.
-- [ ] `python manage.py migrate sales 0005` revierte la migración sin errores.
-- [ ] Una compra de prueba en local con `make stripe` corriendo termina con la orden `paid` / `granted` y `gateway="stripe"`.
-- [ ] Reenviar el mismo evento de Stripe (`stripe events resend`) no cambia la orden y no crea otro `PaymentEvent`.
-- [ ] Un reembolso total desde el Dashboard de Stripe deja la orden `refunded` / `revoked`.
-- [ ] `POST /api/v1/webhooks/noexiste/` responde 404 y un webhook de Stripe con firma inválida responde 400.
-- [ ] El dashboard de estadísticas (`/api/v1/stats/`) da las mismas cifras antes y después de la migración, con los mismos datos.
-- [ ] Con `CAMPUS_CMS_PAYMENT_GATEWAY` sin definir, los checkouts nuevos se crean con Stripe.
-- [ ] `front-campus` compila sin errores de tipos con `origin: 'purchase' | 'agreement' | 'promotion'`.
+- [ ] `make tutor ARGS="dev exec campus-cms python manage.py test"` pasa completo, con las pruebas existentes de `sales` y `agreements` incluidas. (Pendiente: 171 de 173 pasan. Fallan `test_open_edx_down_keeps_the_payment_and_reconcile_fixes_access` y `catalog…test_upload_and_replace_image`, que ya fallaban en `dev` antes de este spec.)
+- [x] `grep -rn "import stripe" sales/ --include=*.py` (en `src/campus-cms`) solo encuentra `sales/gateways/stripe.py` y sus pruebas.
+- [x] `sales/services.py`, `sales/views.py` y `reconcile_orders.py` no contienen la palabra `stripe` en código (ignorando comentarios y docstrings).
+- [x] `test_gateway_contract.py` cubre checkout, pago, fallo, reembolso total y pago duplicado con `FakeGateway`, sin parchear el módulo `stripe`.
+- [x] Tras `python manage.py migrate`, toda orden que tenía `origin="stripe"` tiene `origin="purchase"` y `gateway="stripe"`, y conserva sus ids de checkout y pago.
+- [x] Tras la migración, todo `PaymentEvent` tiene `gateway="stripe"` y `external_id` igual a su antiguo `stripe_event_id`.
+- [x] `python manage.py migrate sales 0005` revierte la migración sin errores.
+- [x] Una compra de prueba en local con `make stripe` corriendo termina con la orden `paid` / `granted` y `gateway="stripe"`.
+- [x] Reenviar el mismo evento de Stripe (`stripe events resend`) no cambia la orden y no crea otro `PaymentEvent`.
+- [x] Un reembolso total desde el Dashboard de Stripe deja la orden `refunded` / `revoked`. (Verificado con `stripe refunds create`, la misma operación que el botón del Dashboard.)
+- [x] `POST /api/v1/webhooks/noexiste/` responde 404 y un webhook de Stripe con firma inválida responde 400.
+- [x] El dashboard de estadísticas (`/api/v1/stats/`) da las mismas cifras antes y después de la migración, con los mismos datos.
+- [x] Con `CAMPUS_CMS_PAYMENT_GATEWAY` sin definir, los checkouts nuevos se crean con Stripe.
+- [x] `front-campus` compila sin errores de tipos con `origin: 'purchase' | 'agreement' | 'promotion'`.
 
 ## Decisiones
 
