@@ -12,5 +12,5 @@
 	branch = dev
 [submodule "src/openedx-campus-certificates"]
 	path = src/openedx-campus-certificates
-	url = https://github.com/DiegoG0477/openedx-campus-certificates.git
+	url = git@github.com:GetechnologiesMX/openedx-campus-certificates.git
 	branch = dev
