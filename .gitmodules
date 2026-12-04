@@ -10,3 +10,7 @@
 	path = src/campus-cms
 	url = git@github.com:GetechnologiesMX/campus-cms.git
 	branch = dev
+[submodule "src/openedx-campus-certificates"]
+	path = src/openedx-campus-certificates
+	url = git@github.com:GetechnologiesMX/openedx-campus-certificates.git
+	branch = dev

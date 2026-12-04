@@ -16,3 +16,4 @@ dentro de la imagen, por ejemplo:
 | `campusweb.py` | Campus (Nuxt) como contenedor en `tutor local` (QA), detrás de Caddy |
 | `campustheme.py` | Colores de Campus en los MFE (botones, links, formularios): carga `src/front-campus/public/theme/campus-paragon.css` encima del tema de Indigo. Va en la configuración del LMS, no en la imagen: basta `make config` |
 | `campusidioma.py` | Todos los MFE en el idioma de la plataforma (`LANGUAGE_CODE`, español) aunque el navegador esté en inglés: fija la cookie `openedx-language-preference`, y corrige con `traducciones/es_419.json` los textos que la traducción oficial deja vacíos o rotos (esos salen en inglés). Se compila en la imagen `mfe` |
+| `campuscertificates.py` | Certificados web en el LMS y Studio: flags, plantilla Campus y arranque automático (código en `src/openedx-campus-certificates`). Se enciende y apaga con `make certificados-on` / `make certificados-off` (variable `CAMPUS_CERTIFICATES_ENABLED`) |
