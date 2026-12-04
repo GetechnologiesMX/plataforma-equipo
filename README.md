@@ -5,6 +5,7 @@ Este repo define toda la plataforma: la versión de Tutor, los plugins, la confi
 | Carpeta | Qué es | Repo |
 | --- | --- | --- |
 | `src/openedx-course-payments` | Plugin del LMS: solo entran quienes pagaron y las páginas de curso van a Campus (Django) | `openedx-course-payments` (submódulo) |
+| `src/openedx-campus-certificates` | Plugin del LMS: diseños de los certificados web, su configuración y la emisión automática (Django) | `openedx-campus-certificates` (submódulo) |
 | `src/front-campus` | Sitio público Campus (Nuxt) | `front-campus` (submódulo) |
 | `src/campus-cms` | CMS del contador: cursos, precios y ventas; cobra con Stripe (Django + DRF) | `campus-cms` (submódulo) |
 | `tutor-plugins/` | Plugins de Tutor del equipo (el CMS, el plugin del LMS y el menú de Campus en Open edX) | este repo |
@@ -24,7 +25,7 @@ Direcciones en local:
 
 ## Ramas
 
-Los cuatro repos (este y los tres submódulos) trabajan igual:
+Los cinco repos (este y los cuatro submódulos) trabajan igual:
 
 | Rama | Para qué |
 | --- | --- |
@@ -50,7 +51,7 @@ En `dev`, este repo apunta al `dev` de cada submódulo, y `.gitmodules` les pone
 - **El plugin del LMS (`openedx-course-payments`)** solo deja entrar a quien pagó (o al equipo del curso) y manda las páginas "About" del LMS a Campus.
 - **Quién es contador** lo decide el CMS, no Open edX. Ser staff de Open edX no da acceso a `/admin`; el rol se da con `make tutor ARGS="dev exec campus-cms python manage.py contador <usuario>"`.
 
-Cada submódulo tiene su README con el detalle: `src/campus-cms/README.md`, `src/front-campus/README.md`, `src/openedx-course-payments/README.md`.
+Cada submódulo tiene su README con el detalle: `src/campus-cms/README.md`, `src/front-campus/README.md`, `src/openedx-course-payments/README.md` y `src/openedx-campus-certificates/campus_certificates/README.md`.
 
 ---
 
@@ -96,7 +97,7 @@ git clone --recurse-submodules --branch dev https://github.com/TU_ORG/plataforma
 cd ~/plataforma-equipo
 ```
 
-Revisa que las tres carpetas tengan archivos: `ls src/openedx-course-payments src/front-campus src/campus-cms`. Si salen vacías, corre `git submodule update --init --recursive`.
+Revisa que las cuatro carpetas tengan archivos: `ls src/openedx-course-payments src/openedx-campus-certificates src/front-campus src/campus-cms`. Si salen vacías, corre `git submodule update --init --recursive`.
 
 ### 1.3 Pon tus llaves
 
@@ -183,7 +184,7 @@ Al terminar: `Ctrl+C` en las terminales de `make front` y `make stripe`, y luego
 | Qué cambió | Qué corres |
 | --- | --- |
 | Cualquier cosa de `plataforma-equipo` (config, plugins, versión de Tutor, scripts) | `make update` |
-| El plugin del LMS (`openedx-course-payments`) o el CMS (`campus-cms`), ya registrados en `plataforma-equipo` | `make update` |
+| Un plugin del LMS (`openedx-course-payments` u `openedx-campus-certificates`) o el CMS (`campus-cms`), ya registrados en `plataforma-equipo` | `make update` |
 | Solo Campus (`front-campus`), ya registrado en `plataforma-equipo` | `git pull && git submodule update --init --recursive`, y reinicia `make front` |
 | Alguien subió directo a un submódulo (`front-campus`, `campus-cms` o el plugin) | Ver la sección siguiente: `make update` no lo trae solo |
 | `tutor-plugins/campusmenu.py` (el menú en Open edX) | `make update` y luego `make tutor ARGS="images build mfe"` y `make tutor ARGS="dev start -d mfe"` |
@@ -197,7 +198,7 @@ Al terminar: `Ctrl+C` en las terminales de `make front` y `make stripe`, y luego
 
 **`make update` NO trae esos cambios por sí solo.** Este repo guarda en qué commit está cada submódulo, y `make update` deja cada uno en ese commit guardado. Si alguien abre solo el repo `front-campus`, `campus-cms` u `openedx-course-payments` y hace push ahí, `plataforma-equipo` sigue apuntando al commit anterior.
 
-Los tres submódulos siguen la rama `dev` de su repo (`branch = dev` en `.gitmodules`).
+Los submódulos siguen la rama `dev` de su repo (`branch = dev` en `.gitmodules`).
 **`make update` NO trae esos cambios por sí solo.** Este repo guarda en qué commit está cada submódulo, y `make update` deja cada uno en ese commit guardado. Si alguien hace push solo en el repo de `front-campus`, `campus-cms` u `openedx-course-payments`, `plataforma-equipo` sigue apuntando al commit anterior.
 
 Para que el equipo reciba el cambio, **quien lo subió** (o cualquiera) actualiza el commit guardado en `plataforma-equipo`:
@@ -438,7 +439,7 @@ Después de activarlo:
 - No edites ni desactives el certificado de un curso que ya emitió certificados: los alumnos que ya lo tienen verían cambios.
 - El alumno ve su certificado en el MFE de aprendizaje (*Progreso*) y en su panel; la liga pública es `/certificates/<uuid>` del LMS y se imprime a PDF desde el navegador.
 - Soporte: panel de instructor → *Certificados* (regenerar o dar excepciones), o por línea de comandos `make tutor ARGS="dev exec lms ./manage.py lms cert_generation -u <id_usuario> -c <course-key>"`.
-- Tras cambiar un diseño o la configuración general (en `src/openedx-campus-certificates`): `make update` en dev; en qa/prod, etiqueta nueva de `OPENEDX_IMAGE_TAG` y de `CAMPUS_WEB_IMAGE_TAG` si cambió Campus, `make build` y `make deploy`. Los flags se aplican con `make config`.
+- Tras cambiar el plugin (`src/openedx-campus-certificates`): `make update` en local. En dev, qa y prod, etiqueta nueva de `OPENEDX_IMAGE_TAG` (y de `CAMPUS_CMS_IMAGE_TAG` o `CAMPUS_WEB_IMAGE_TAG` si cambió el CMS o Campus), `make build` y `make deploy`: el `do init` aplica su migración y siembra lo que falte. Después, `make certificados` muestra el estado. Los flags se aplican con `make config`.
 
 ---
 
@@ -459,6 +460,8 @@ Después de activarlo:
 | `make contador USER_NAME=...` | Dar el rol Contador (`REMOVE=1` para quitarlo) |
 | `make shell` | Consola de Django del LMS |
 | `make admin USER_NAME=... EMAIL=...` | Crear un superusuario |
+| `make certificados` | Ver el estado de los certificados (ver *Certificados de un curso*) |
+| `make certificados-on` / `make certificados-off` | Encender / apagar los certificados de toda la plataforma |
 | `make backup` / `make restore BACKUP=backups/...` | Respaldar / restaurar usuarios, cursos, el CMS (cursos a la venta y ventas) y los videos subidos |
 | `make doctor` | Ver versiones y estado para comparar con otra máquina |
 | `make tutor ARGS="..."` | Cualquier comando de Tutor de este proyecto |
@@ -539,7 +542,7 @@ Corren con `tutor local` y **no se construyen en el servidor**: tú construyes l
 
 | Pieza                                   | Dónde vive                                                                                                                                |
 |-----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
-| Open edX (LMS, Studio, workers)         | Imagen `openedx` del registro, con el plugin del LMS (`openedx-course-payments`) instalado dentro                                         |
+| Open edX (LMS, Studio, workers)         | Imagen `openedx` del registro, con los plugins del LMS (`openedx-course-payments` y `openedx-campus-certificates`) instalados dentro     |
 | MFE (con el menú y el footer de Campus) | Imagen `openedx-mfe` del registro                                                                                                         |
 | CMS (`campus-cms`)                      | Imagen `campus-cms` del registro, con gunicorn                                                                                            |
 | Campus (`front-campus`)                 | Imagen `campus-web` del registro (`node .output/server/index.mjs`)                                                                        |
@@ -620,7 +623,7 @@ Son dos comandos: `make build` en tu máquina y `make deploy` en el servidor. Lo
 
 | Imagen | Etiqueta | Cuándo cambiarla | Ejemplo |
 | --- | --- | --- | --- |
-| `openedx` | `OPENEDX_IMAGE_TAG` | Cambió el plugin del LMS (`openedx-course-payments`), `config/tutor.env` (tema, colores) o la versión de Tutor | `21.0.10-20261031` |
+| `openedx` | `OPENEDX_IMAGE_TAG` | Cambió un plugin del LMS (`openedx-course-payments` u `openedx-campus-certificates`), `config/tutor.env` (tema, colores) o la versión de Tutor | `21.0.10-20261031` |
 | `openedx-mfe` | `MFE_IMAGE_TAG` | Cambió el menú o el footer de Campus (`tutor-plugins/campusmenu.py`) o el dominio de Campus | `21.0.3-20261105-dev` |
 | `campus-cms` | `CAMPUS_CMS_IMAGE_TAG` | Cambió `src/campus-cms` | `20261031-<commit>` |
 | `campus-web` | `CAMPUS_WEB_IMAGE_TAG` | Cambió `src/front-campus` o su dominio | `20261105-<commit>-dev` |
