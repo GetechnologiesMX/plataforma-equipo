@@ -196,6 +196,14 @@ image_key() {
   esac
 }
 
+# La versión de la plataforma del ambiente (CAMPUS_VERSION en config/images.<ambiente>.env).
+# local no tiene versión: corre lo que haya en src/.
+campus_version() {
+  local v=""
+  if [ "$MODE" = local ]; then v="$(read_kv "$ROOT/config/images.$CAMPUS_ENV.env" | sed -n 's/^CAMPUS_VERSION=//p' | tail -1)"; fi
+  echo "${v:-sin versión}"
+}
+
 # Dónde quedan en disco los videos de Campus y las imágenes del CMS.
 videos_dir() {
   if [ "$MODE" = dev ]; then echo "$ROOT/src/front-campus/.data/videos"; else echo "$TUTOR_ROOT/data/campus-web/videos"; fi

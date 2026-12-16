@@ -575,6 +575,8 @@ Son dos comandos: `make build` en tu máquina y `make deploy` en el servidor. Lo
 | `campus-cms` | `CAMPUS_CMS_IMAGE_TAG` | Cambió `src/campus-cms` | `20261031-<commit>` |
 | `campus-web` | `CAMPUS_WEB_IMAGE_TAG` | Cambió `src/front-campus` o su dominio | `20261105-<commit>-dev` |
 
+**La versión de la plataforma.** Cada archivo trae también `CAMPUS_VERSION` (por ejemplo `1.0.0`): es la versión que el equipo le da al ambiente completo, no la de una imagen. Súbela en cada despliegue, en el mismo commit que las etiquetas: el último número para arreglos (`1.0.1`), el de en medio para funciones nuevas (`1.1.0`) y el primero para cambios grandes (`2.0.0`). Al promover de dev a qa y de qa a prod, cópiala igual que las etiquetas de `openedx` y `campus-cms`. `make deploy` y `make build` la muestran al terminar, y `make doctor` la muestra en el servidor. Campus la muestra en el pie de página (en local no aparece). Llega al contenedor `campus-web` como variable (`NUXT_PUBLIC_CAMPUS_VERSION`), así que cambiar solo la versión no pide construir imágenes: basta con `make deploy`.
+
 `<commit>` es `git -C src/campus-cms rev-parse --short HEAD` (o `src/front-campus`). `openedx` y `campus-cms` son la misma imagen en los tres ambientes: se construyen en dev y su etiqueta se **promueve** de dev a qa y de qa a prod (se copia al archivo del siguiente ambiente), así que producción corre exactamente lo que se probó. `openedx-mfe` y `campus-web` guardan los dominios, así que hay una imagen por ambiente. El formato de las etiquetas es libre, pero estas dos deben ser distintas en cada ambiente: `make build` omite cualquier etiqueta que ya esté en el registro.
 
 **1. En tu máquina**, con el código en el commit que quieres publicar (y ya en GitHub):
@@ -584,7 +586,7 @@ cp .env .env.respaldo    # guarda tu .env de local (.env.respaldo tampoco se sub
 cp .env.dev .env         # o .env.qa, .env.prod: CAMPUS_ENV=dev (o qa, prod)
 make build               # construye y sube solo las imágenes cuya etiqueta no está en el registro
 cp .env.respaldo .env    # regresa a local
-git commit -am "Imágenes: ..." && git push   # config/images.*.env, para que el servidor las baje
+git commit -am "deploy(dev): ... (versión 1.0.1)" && git push   # config/images.*.env, para que el servidor las baje
 ```
 
 `make build` revisa en el registro cada imagen del archivo del ambiente: las que ya están se omiten y solo construye las nuevas (si no cambiaste nada, no hace nada). Una etiqueta publicada no se reconstruye: cada cambio lleva etiqueta nueva. Si el CMS o Campus tienen cambios sin commit, avisa.

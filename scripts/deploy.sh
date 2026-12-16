@@ -33,7 +33,7 @@ apply_config
 # Los contenedores con configuración nueva se recrean; los demás se reinician para tomar el código nuevo.
 "$TUTOR" local restart
 echo
-echo "$CAMPUS_ENV encendido:"
+echo "$CAMPUS_ENV encendido, versión $(campus_version):"
 echo "  Campus:  $("$TUTOR" config printvalue CAMPUS_WEB_URL)"
 echo "  LMS:     https://$("$TUTOR" config printvalue LMS_HOST)"
 echo "  Studio:  https://$("$TUTOR" config printvalue CMS_HOST)"

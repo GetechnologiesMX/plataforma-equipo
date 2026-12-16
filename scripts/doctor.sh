@@ -4,6 +4,7 @@ source "$(dirname "$0")/common.sh"
 cd "$ROOT"
 echo "== Repo";      git log -1 --oneline 2>/dev/null || echo "(sin git)"
 echo "== Ambiente";  echo "$CAMPUS_ENV (tutor $MODE)"
+echo "== Versión";   campus_version
 echo "== Tutor";     "$TUTOR" --version
 echo "== Raíz";      echo "$TUTOR_ROOT"
 echo "== Plugins";   "$TUTOR" plugins list | grep -E 'enabled' || true

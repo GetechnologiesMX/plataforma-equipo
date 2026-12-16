@@ -26,6 +26,8 @@ hooks.Filters.CONFIG_DEFAULTS.add_items(
         # Public site of this environment (.env).
         ("CAMPUS_WEB_URL", "http://www.local.openedx.io:3000"),
         ("CAMPUS_WEB_DOCKER_IMAGE", "campus-web:latest"),
+        # Platform version (config/images.<env>.env), shown in Campus' footer.
+        ("CAMPUS_VERSION", ""),
     ]
 )
 
@@ -79,6 +81,8 @@ campus-web:
     NUXT_PUBLIC_STUDIO_URL: "{{ scheme }}://{{ CMS_HOST }}"
     NUXT_PUBLIC_PROFILE_URL: "{{ scheme }}://{{ MFE_HOST }}/profile/u/"
     NUXT_PUBLIC_LEARNING_MFE_URL: "{{ scheme }}://{{ MFE_HOST }}/learning"
+    # Runtime, not in the image: a new version only needs make deploy.
+    NUXT_PUBLIC_CAMPUS_VERSION: "{{ CAMPUS_VERSION }}"
   volumes:
     - ../../data/campus-web/videos:/data/videos
   depends_on:

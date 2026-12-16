@@ -44,7 +44,7 @@ done
 "$TUTOR" images build "${todo[@]}"
 "$TUTOR" images push "${todo[@]}"
 echo
-echo "Publicadas para $CAMPUS_ENV:"
+echo "Publicadas para $CAMPUS_ENV (versión $(campus_version)):"
 for image in "${todo[@]}"; do
   echo "  $("$TUTOR" config printvalue "$(image_key "$image")")"
 done

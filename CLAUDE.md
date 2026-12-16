@@ -139,7 +139,7 @@ Lo que subes a un submódulo no le llega al equipo hasta que el `dev` de este re
 
 ## Publicar en servidores
 
-1. En `config/images.dev.env`, sube solo la etiqueta de la imagen que cambió.
+1. En `config/images.dev.env`, sube solo la etiqueta de la imagen que cambió y también `CAMPUS_VERSION` (la versión de la plataforma en ese ambiente, MAYOR.MENOR.PARCHE).
    - Las etiquetas de `openedx` y `campus-cms` son iguales en todos los ambientes. Se promueven de dev a qa y de qa a prod copiando la etiqueta.
    - `openedx-mfe` y `campus-web` guardan los dominios dentro, así que cada ambiente necesita una etiqueta distinta.
    - Una etiqueta ya publicada no se reconstruye: cada cambio lleva etiqueta nueva.
@@ -150,4 +150,4 @@ Lo que subes a un submódulo no le llega al equipo hasta que el `dev` de este re
    4. Haz commit del archivo de etiquetas.
 3. En el servidor, corre `make deploy`.
 
-Los commits de despliegue siguen la forma `deploy(<ambiente>): <imagen> <etiqueta> ... (resumen)`.
+Los commits de despliegue siguen la forma `deploy(<ambiente>): <imagen> <etiqueta> ... (versión X.Y.Z, resumen)`.
